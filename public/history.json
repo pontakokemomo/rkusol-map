@@ -1196,7 +1196,15 @@
       "holders": 1076,
       "kaminoUsd": 1774382,
       "kaminoTokens": 24006
+    },
+    {
+      "date": "2026-12-01",
+      "supply": 177732,
+      "price": 75.288,
+      "holders": 1072,
+      "kaminoUsd": 1804114,
+      "kaminoTokens": 23963
     }
   ],
-  "updatedAt": "2026-11-30T08:26:01.001Z"
+  "updatedAt": "2026-12-01T16:07:40.423Z"
 }
