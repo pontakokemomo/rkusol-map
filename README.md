@@ -44,6 +44,10 @@ September 2026, when upstream data is available. Records are stored in
 Supply and holder count have no public history API, so a missed day cannot be
 filled in later and is left as a gap.
 
+## Community feedback
+
+In June 2026, Raiku’s official account (@raikucom) [praised the visualization on X](https://x.com/ponta_kokemomo/status/2067666367130784241).
+
 ## How it is built
 
 Built with Claude Code (Anthropic). Project direction, fact-checking, and QA by the

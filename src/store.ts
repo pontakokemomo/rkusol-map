@@ -1,18 +1,23 @@
 import { create } from 'zustand'
 import type { Protocol, RkuSOLData } from './types'
 
+export type Freshness = Record<string, { current: boolean; lastSuccess: Date | null }>
+
+export function describeMetric(metric: Freshness[string] | undefined) {
+  if (!metric) return 'Loading'
+  if (!metric.lastSuccess) return 'No successful update'
+  return (metric.current ? 'Updated ' : 'Stale · last success ') + metric.lastSuccess.toLocaleString()
+}
+
 interface AppStore {
   selectedId: string | null
   hoveredId: string | null
   rkuSOL: RkuSOLData
   protocols: Protocol[]
-  lastUpdated: Date | null
-  fetchError: string | null
+  freshness: Freshness
   setSelected: (id: string | null) => void
   setHovered: (id: string | null) => void
-  setData: (rkuSOL: RkuSOLData, protocols: Protocol[]) => void
-  setLastUpdated: (d: Date) => void
-  setFetchError: (e: string | null) => void
+  setData: (rkuSOL: RkuSOLData, protocols: Protocol[], freshness: Freshness) => void
 }
 
 const DEFAULT_PROTOCOLS: Protocol[] = [
@@ -133,11 +138,8 @@ export const useStore = create<AppStore>((set) => ({
     ecosystemCount: DEFAULT_PROTOCOLS.filter(p => p.kind !== 'validator-stake').length,
   },
   protocols: DEFAULT_PROTOCOLS,
-  lastUpdated: null,
-  fetchError: null,
+  freshness: {},
   setSelected: (id) => set({ selectedId: id }),
   setHovered: (id) => set({ hoveredId: id }),
-  setData: (rkuSOL, protocols) => set({ rkuSOL, protocols }),
-  setLastUpdated: (d) => set({ lastUpdated: d }),
-  setFetchError: (e) => set({ fetchError: e }),
+  setData: (rkuSOL, protocols, freshness) => set({ rkuSOL, protocols, freshness }),
 }))

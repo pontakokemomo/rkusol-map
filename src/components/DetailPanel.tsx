@@ -1,4 +1,4 @@
-import { useStore } from '../store'
+import { describeMetric, useStore } from '../store'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { GrowthChart } from './GrowthChart'
 import type { Protocol, RkuSOLData } from '../types'
@@ -113,6 +113,7 @@ export function DetailPanel() {
 }
 
 function RkuSOLDetail({ rkuSOL, protocolCount }: { rkuSOL: RkuSOLData; protocolCount: number }) {
+  const freshness = useStore(state => state.freshness)
   return (
     <>
       <div>
@@ -128,7 +129,7 @@ function RkuSOLDetail({ rkuSOL, protocolCount }: { rkuSOL: RkuSOLData; protocolC
 
       <Divider />
 
-      <StatRow label="Supply"    value={`${rkuSOL.supply.toLocaleString()} rkuSOL`} color="#C0FF38" />
+      <StatRow label="Supply"    value={freshness.Supply?.lastSuccess ? `${rkuSOL.supply.toLocaleString()} rkuSOL` : '—'} color="#C0FF38" />
       <div style={{ fontSize: '12px', color: '#556', marginTop: '-10px', lineHeight: 1.7 }}>
         Ranked in top 30 Solana LSTs within 1 week of launch (Sanctum tracker).
       </div>
@@ -148,14 +149,15 @@ function RkuSOLDetail({ rkuSOL, protocolCount }: { rkuSOL: RkuSOLData; protocolC
       <Divider />
 
       <DataSources lines={[
-        'Supply · Jupiter Token API / Solana RPC (real-time)',
-        'Updated every 5 minutes',
+        'Supply · Jupiter Token API / Solana RPC · ' + describeMetric(freshness.Supply),
+        'Refresh attempted every 5 minutes',
       ]} />
     </>
   )
 }
 
 function ProtocolDetail({ protocol }: { protocol: Protocol }) {
+  const freshness = useStore(state => state.freshness)
   const catColor = CATEGORY_COLOR[protocol.category] ?? '#aaa'
   const hasRkuSOLTvl = protocol.connectedLiquidity !== null
   const isValidatorStake = protocol.kind === 'validator-stake'
@@ -184,7 +186,7 @@ function ProtocolDetail({ protocol }: { protocol: Protocol }) {
           <Divider />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <StatRow label="Protocol TVL" value={fmt(protocol.tvl)} color={protocol.color} />
+              <StatRow label="Protocol TVL" value={freshness[protocol.name + ' TVL']?.lastSuccess ? fmt(protocol.tvl) : '—'} color={protocol.color} />
               <div style={{ fontSize: '12px', color: '#556', marginTop: '5px', lineHeight: 1.7 }}>
                 Total value locked in {protocol.name} across all assets.
                 {hasRkuSOLTvl
@@ -278,11 +280,11 @@ function ProtocolDetail({ protocol }: { protocol: Protocol }) {
         isValidatorStake
           ? ['Source: Raiku Town Hall (2026-07-17)']
           : [
-              'Protocol TVL · DeFiLlama (real-time)',
+              'Protocol TVL · DeFiLlama · ' + describeMetric(freshness[protocol.name + ' TVL']),
               hasRkuSOLTvl
-                ? 'rkuSOL TVL · DeFiLlama Yields (real-time)'
+                ? 'rkuSOL TVL · DeFiLlama Yields · ' + describeMetric(freshness[protocol.name + ' rkuSOL TVL'])
                 : 'rkuSOL TVL · data not available',
-              'Updated every 5 minutes',
+              'Refresh attempted every 5 minutes',
             ]
       } />
     </>

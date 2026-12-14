@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useStore } from '../store'
+import { describeMetric, useStore } from '../store'
 import { useIsMobile } from '../hooks/useIsMobile'
 
 const FONT = "'Geist Mono', 'Courier New', monospace"
@@ -104,7 +104,11 @@ function BottomHint() {
 
 // ── Main HUD ─────────────────────────────────────────────────────────────────
 export function HUD() {
-  const { rkuSOL, lastUpdated, fetchError } = useStore()
+  const { rkuSOL, freshness } = useStore()
+  const supply = freshness.Supply
+  const failures = Object.entries(freshness).filter(([, metric]) => !metric.current)
+  const live = !!supply && failures.length === 0
+  const anyCurrent = Object.values(freshness).some(metric => metric.current)
   const isMobile = useIsMobile()
   const [showInfo, setShowInfo] = useState(false)
 
@@ -178,24 +182,17 @@ export function HUD() {
         <div style={{ marginTop: isMobile ? '8px' : '16px', fontSize: isMobile ? '13px' : '16px', color: '#bbc', lineHeight: 2.0 }}>
           Supply&nbsp;&nbsp;
           <span
-            key={lastUpdated ? rkuSOL.supply : 'loading'}
+            key={supply?.lastSuccess ? rkuSOL.supply : 'loading'}
             style={{
-              color: !lastUpdated ? '#556' : fetchError ? '#8a8f9e' : '#FFB830',
+              color: !supply?.lastSuccess ? '#556' : !supply?.current ? '#8a8f9e' : '#FFB830',
               fontWeight: 'bold',
-              animation: lastUpdated && !fetchError ? 'supplyPulse 0.9s ease-out' : 'none',
+              animation: supply?.current ? 'supplyPulse 0.9s ease-out' : 'none',
             }}
           >
-            {lastUpdated ? rkuSOL.supply.toLocaleString() : '· · ·'}
+            {supply?.lastSuccess ? rkuSOL.supply.toLocaleString() : '· · ·'}
           </span>
-          {lastUpdated && ' rkuSOL'}
+          {supply?.lastSuccess && ' rkuSOL'}
         </div>
-
-        {/* 発行量の取得に失敗した場合の注意書き */}
-        {fetchError && (
-          <div style={{ fontSize: isMobile ? '10px' : '12px', color: '#FF8A99', letterSpacing: '1px', marginTop: '2px' }}>
-            Live supply unavailable · showing reference value
-          </div>
-        )}
 
         {/* Mobile: CTA + disclaimer */}
         {isMobile && (
@@ -235,12 +232,17 @@ export function HUD() {
         <div style={{ fontSize: isMobile ? '12px' : '14px', color: '#bbc', letterSpacing: '2px', marginBottom: isMobile ? '6px' : '16px' }}>
           <span style={{
             display: 'inline-block', width: '7px', height: '7px',
-            borderRadius: '50%', background: fetchError ? '#FF4455' : '#00E5AA',
+            borderRadius: '50%', background: live ? '#00E5AA' : '#FFB830',
             marginRight: '8px', verticalAlign: 'middle',
-            animation: fetchError ? 'none' : 'blink 2.4s ease-in-out infinite',
+            animation: !live ? 'none' : 'blink 2.4s ease-in-out infinite',
           }} />
-          {fetchError ? 'DATA ERROR' : 'LIVE'}&nbsp;&nbsp;·&nbsp;&nbsp;
-          {lastUpdated ? lastUpdated.toLocaleTimeString() : '--:--:--'}
+          {!supply ? 'LOADING' : live ? 'LIVE' : anyCurrent ? 'PARTIAL' : 'DATA ERROR'}
+          {live && ' · ' + supply.lastSuccess?.toLocaleTimeString()}
+          {failures.map(([name, metric]) => (
+            <div key={name} style={{ fontSize: '11px', letterSpacing: 0, color: '#FFB830' }}>
+              {name} · {describeMetric(metric)}
+            </div>
+          ))}
         </div>
 
         {/* Mobile: tap hint */}
