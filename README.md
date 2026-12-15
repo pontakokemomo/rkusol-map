@@ -1,5 +1,7 @@
 # rkuSOL Ecosystem Map
 
+**English** | [日本語](README.ja.md)
+
 An unofficial, open-source 3D visualization of the rkuSOL liquid staking token
 ecosystem on Solana, and a tracker of its historical on-chain data.
 
